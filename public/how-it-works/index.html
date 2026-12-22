@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Tick works</title>
+<meta name="description" content="A plain explanation of how two-factor codes are calculated in your browser, with a worked example you can check by hand.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e9eff2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1822" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span>Tick</a>
+<nav aria-label="Main"><ul>
+<li><a href="/how-it-works/" aria-current="page">How it works</a></li>
+<li><a href="/privacy/">Privacy</a></li>
+<li><a href="/about/">About</a></li>
+</ul></nav></div></header>
+<main id="main"><div class="wrap prose">
+
+<h1>How Tick works</h1>
+<p>A two-factor code is not random and it is not fetched from anywhere. It is the result of a short calculation that your device and the service both do on their own, using two things they share: a secret key and the time.</p>
+
+<h2>The secret key</h2>
+<p>When you turn on two-factor sign-in, the service gives you a secret key, shown as a QR code and as a line of letters and numbers. They are the same thing. The QR code is just the key written in a form a camera can read. Anyone who has this key can make your codes, so treat it like a password.</p>
+
+<h2>The time</h2>
+<p>Your device counts how many 30-second steps have passed since 1 January 1970 (UTC). Call that number the counter. Two devices with the right time always get the same counter, so they never need to talk to each other. This is why the code changes every 30 seconds and why a wrong clock gives wrong codes.</p>
+
+<h2>The calculation</h2>
+<ol>
+<li>Write the counter as an 8-byte number.</li>
+<li>Run it through HMAC with the secret key as the key. HMAC is a standard way to mix a message and a key into a fixed-size fingerprint. Most services use SHA-1; some use SHA-256 or SHA-512.</li>
+<li>Look at the last half-byte of the result. It tells you where to start reading.</li>
+<li>Take 4 bytes from that point, ignore the top bit, and read them as one whole number.</li>
+<li>Divide by 1,000,000 and keep the remainder. Pad with zeros to 6 digits. That is your code.</li>
+</ol>
+<p>This is standard RFC 6238 (TOTP), built on RFC 4226 (HOTP). Tick does step 2 with your browser's own Web Crypto API and does the rest in a few lines of plain JavaScript.</p>
+
+<h2 id="example">A worked example you can check</h2>
+<p>These are the official test values from RFC 6238, so you can compare them with the standard. The secret here is the text <code>12345678901234567890</code>, which is <code>GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ</code> in the letters-and-numbers form. The code has 8 digits in this example, as in the RFC.</p>
+<div class="worked"><dl>
+<dt>Time</dt><dd>59 seconds after 1 January 1970</dd>
+<dt>Counter</dt><dd>59 divided by 30, rounded down = <code>1</code></dd>
+<dt>Counter as 8 bytes</dt><dd><code>0000000000000001</code></dd>
+<dt>HMAC-SHA-1 of those bytes</dt><dd><code>75a48a19d4cbe100644e8ac1397eea747a2d33ab</code></dd>
+<dt>Where to start reading</dt><dd>The last byte is <code>ab</code>, so the last half-byte is <code>11</code>. Start at byte 11.</dd>
+<dt>The 4 bytes there</dt><dd><code>c1397eea</code>. Dropping the top bit turns the first byte into <code>41</code>, giving <code>41397eea</code></dd>
+<dt>As a whole number</dt><dd>1,094,287,082</dd>
+<dt>Keep the last 8 digits</dt><dd><strong class="mono">94287082</strong></dd>
+</dl></div>
+<p>Tick is tested against these official values and against an independent implementation. The test file is in the source code.</p>
+
+<h2>What happens in your browser</h2>
+<ul>
+<li><strong>Scanning or uploading a QR code.</strong> The image is drawn to a hidden canvas and read by a QR decoder that ships with this site. The camera picture or file is not uploaded.</li>
+<li><strong>Reading the setup link.</strong> A QR code for two-factor sign-in holds a link that starts with <code>otpauth://</code>. It contains the secret, the service name and the settings. Tick reads it in the page.</li>
+<li><strong>Making codes.</strong> The secret is loaded into Web Crypto as a key that scripts cannot read back out, and the page asks it for a new code every time the counter changes.</li>
+</ul>
+
+<h2 id="saving">Working offline and saving your accounts</h2>
+<p>Two separate things make it work without internet:</p>
+<ul>
+<li><strong>The page itself.</strong> On your first visit, your browser keeps a copy of this site's own files (the code and fonts) using a service worker. Next time the page opens without a connection. Your accounts are not part of that copy.</li>
+<li><strong>Your accounts.</strong> By default they exist only while the tab is open. If you choose <em>Save on this device</em>, Tick encrypts them with a passphrase you choose and stores the encrypted result in this browser's local storage. The passphrase turns into an encryption key using PBKDF2 with 600,000 rounds, and the data is sealed with AES-256-GCM. The passphrase is never stored. It is asked for each time you open the page.</li>
+</ul>
+<p>Tick does not use cookies. Cookies are sent to the server with every request, which is the wrong place for a secret. Local storage stays on your device.</p>
+<p>The encrypted copy can be lost if you clear your browser data, if the browser decides it needs space, or if you switch browsers or devices. Download a backup file and keep it somewhere safe. You can restore it on any device with the passphrase you chose for it.</p>
+
+<h2>Check it yourself</h2>
+<p>Open your browser's developer tools, go to the Network tab, and add an account. You will see no request that carries your key or your codes. You can also turn off your internet connection and reload the page.</p>
+<p>The security rules this site sends to your browser forbid it from loading scripts, styles or connections from anywhere else, which is why the fonts and the QR decoder are hosted here too.</p>
+
+<h2>Things to know</h2>
+<ul>
+<li><strong>Your clock matters.</strong> Codes are right only if your device's time is right. Offline, Tick cannot check this for you. If a code is refused, check that your device is set to update its time automatically.</li>
+<li><strong>Some accounts are not supported.</strong> Counter-based (HOTP) accounts and a few services with their own formats cannot be added. Time-based accounts that use SHA-1, SHA-256 or SHA-512 and 6 to 8 digits can.</li>
+<li><strong>A passphrase is only as strong as you make it.</strong> A long phrase of several unrelated words is better than a short word with symbols.</li>
+<li><strong>The host still sees visits.</strong> The site is served by Cloudflare, which, like any web host, handles connection details such as your IP address when you load the page. See the <a href="/privacy/">privacy notice</a>.</li>
+</ul>
+
+</div></main>
+<footer class="site-footer"><div class="wrap">
+<nav aria-label="Footer"><ul>
+<li><a href="/how-it-works/">How it works</a></li>
+<li><a href="/privacy/">Privacy notice</a></li>
+<li><a href="/terms/">Terms and conditions</a></li>
+<li><a href="/disclaimer/">Disclaimer</a></li>
+<li><a href="/about/">About us</a></li>
+<li data-link="github" hidden><a href="#" target="_blank" rel="noopener noreferrer">Source code on GitHub</a></li>
+<li data-link="kofi" hidden><a href="#" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a></li>
+</ul></nav>
+<p><strong>Need some help or want to share feedback? We'd love to hear from you!</strong></p>
+<p>Since this is a free, privacy-focused tool, we don't have a massive support team, but you can reach out to us anytime at <a href="mailto:faucet_shy458@simplelogin.com">faucet_shy458@simplelogin.com</a></p>
+<p class="disclaimer">Just a quick heads-up: We provide this tool for free &quot;as is&quot; to help you manage your 2FA codes. While we have engineered it to be as safe, private, and reliable as possible, you are ultimately responsible for keeping your backup codes and secret setup keys safe. We cannot be held responsible if you lose access to your accounts. Please always keep a secure, offline backup of your original setup keys!</p>
+</div></footer>
+<script type="module" src="/js/site.js"></script>
+
+</body>
+</html>

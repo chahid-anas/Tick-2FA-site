@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tick: 2FA code generator that works in your browser</title>
+<meta name="description" content="Generate two-factor authentication codes on your own device. Scan a QR code, upload an image or type a setup key. Nothing is sent to a server, and it works offline.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e9eff2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1822" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span>Tick</a>
+<nav aria-label="Main"><ul>
+<li><a href="/how-it-works/">How it works</a></li>
+<li><a href="/privacy/">Privacy</a></li>
+<li><a href="/about/">About</a></li>
+</ul></nav></div></header>
+<main id="main"><div class="wrap">
+
+<h1>Two-factor codes, made on your device</h1>
+<p>Add an account by scanning its QR code, uploading an image of it, or typing its setup key. The codes are worked out inside this page, so nothing about your accounts is sent to a server. After the first visit it also opens without a connection.</p>
+
+<div id="unsupported" class="note" hidden>
+<p><strong>This browser cannot run the code generator.</strong></p>
+<p>It needs a current browser and a secure (https) connection to use the Web Crypto API. Try an up-to-date version of Firefox, Chrome, Safari or Edge.</p>
+</div>
+
+<div id="main-app">
+<section id="unlock-panel" class="panel" aria-labelledby="unlock-h" hidden>
+<h2 id="unlock-h">Unlock your saved accounts</h2>
+<p>Your accounts are saved on this device and encrypted. Enter your passphrase to see the codes.</p>
+<form id="unlock-form" autocomplete="off">
+<label for="unlock-pass">Passphrase</label>
+<input id="unlock-pass" type="password" autocomplete="current-password">
+<p id="unlock-error" class="status error" role="alert"></p>
+<div class="row"><button id="unlock-submit" class="primary" type="submit">Unlock</button></div>
+</form>
+</section>
+
+<section class="panel" aria-labelledby="accounts-h">
+<div class="section-head">
+<h2 id="accounts-h">Your accounts</h2>
+<button id="add-toggle" class="primary" type="button" aria-expanded="false" aria-controls="add-panel">Add account</button>
+</div>
+
+<div id="add-panel" hidden>
+<div class="tabs" role="tablist" aria-label="How to add an account">
+<button id="tab-camera" role="tab" type="button" aria-selected="true" aria-controls="pane-camera">Scan with camera</button>
+<button id="tab-upload" role="tab" type="button" aria-selected="false" aria-controls="pane-upload" tabindex="-1">Upload QR image</button>
+<button id="tab-type" role="tab" type="button" aria-selected="false" aria-controls="pane-type" tabindex="-1">Type the setup key</button>
+</div>
+
+<div id="pane-camera" role="tabpanel" aria-labelledby="tab-camera">
+<p>The camera stays on this device. Frames are read here and thrown away.</p>
+<div class="row"><button id="camera-start" type="button">Start camera</button><button id="camera-stop" type="button" hidden>Stop camera</button></div>
+<div id="video-box" class="video-box" hidden><video id="video" playsinline muted></video></div>
+</div>
+
+<div id="pane-upload" role="tabpanel" aria-labelledby="tab-upload" hidden>
+<div id="dropzone" class="dropzone">
+<p>Drop an image of the QR code here, paste a screenshot, or choose a file.</p>
+<button id="image-pick" type="button" class="mt05">Choose image</button>
+<input id="image-file" type="file" accept="image/*" class="vh" tabindex="-1" aria-hidden="true">
+</div>
+</div>
+
+<div id="pane-type" role="tabpanel" aria-labelledby="tab-type" hidden>
+<form id="type-form" autocomplete="off" novalidate>
+<label for="f-secret">Setup key</label>
+<input id="f-secret" type="text" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-describedby="f-secret-hint">
+<p id="f-secret-hint" class="hint">The letters and numbers shown next to the QR code. Spaces are fine. You can also paste a full otpauth link.</p>
+<div class="grid2">
+<div><label for="f-issuer">Service</label><input id="f-issuer" type="text" maxlength="80" placeholder="Example: GitHub"></div>
+<div><label for="f-label">Account name</label><input id="f-label" type="text" maxlength="120" placeholder="Example: you@mail.com"></div>
+</div>
+<details>
+<summary>Advanced settings</summary>
+<p class="hint">Leave these alone unless the service told you otherwise. Most use SHA-1, 6 digits and 30 seconds.</p>
+<div class="grid2">
+<div><label for="f-algo">Algorithm</label><select id="f-algo"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option></select></div>
+<div><label for="f-digits">Digits</label><select id="f-digits"><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
+<div><label for="f-period">Seconds per code</label><input id="f-period" type="number" min="10" max="120" value="30"></div>
+</div>
+</details>
+<div class="row mt1"><button class="primary" type="submit">Add account</button></div>
+</form>
+</div>
+<p id="add-status" class="status" role="status"></p>
+</div>
+
+<p id="empty" class="empty">No accounts yet. Choose Add account to start.</p>
+<ul id="ledger" class="ledger" hidden></ul>
+</section>
+
+<section class="panel" aria-labelledby="storage-h">
+<h2 id="storage-h">Keeping your accounts</h2>
+<p id="storage-summary"></p>
+<div class="row mt1">
+<button id="btn-save" type="button">Save on this device</button>
+<button id="btn-lock" type="button" hidden>Lock</button>
+<button id="btn-backup" type="button">Download backup</button>
+<button id="btn-restore" type="button">Restore backup</button>
+<button id="btn-forget" class="danger" type="button" hidden>Delete saved data</button>
+</div>
+<input id="restore-file" type="file" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true">
+<p class="hint">Saving uses this browser's local storage, not cookies, and it never leaves your device. Clearing your browser data erases it. <a href="/how-it-works/#saving">Read how saving works.</a></p>
+</section>
+</div>
+
+<p id="status" class="status" role="status" aria-live="polite"></p>
+
+<dialog id="pass-dialog" aria-labelledby="pass-title">
+<form id="pass-form" autocomplete="off">
+<h2 id="pass-title"></h2>
+<p id="pass-body"></p>
+<label for="pass-1">Passphrase</label>
+<input id="pass-1" type="password" autocomplete="off">
+<div id="pass-2-wrap"><label for="pass-2">Repeat the passphrase</label><input id="pass-2" type="password" autocomplete="off"></div>
+<p id="pass-error" class="status error" role="alert"></p>
+<div class="row"><button id="pass-submit" class="primary" type="submit">OK</button><button id="pass-cancel" type="button">Cancel</button></div>
+</form>
+</dialog>
+
+</div></main>
+<footer class="site-footer"><div class="wrap">
+<nav aria-label="Footer"><ul>
+<li><a href="/how-it-works/">How it works</a></li>
+<li><a href="/privacy/">Privacy notice</a></li>
+<li><a href="/terms/">Terms and conditions</a></li>
+<li><a href="/disclaimer/">Disclaimer</a></li>
+<li><a href="/about/">About us</a></li>
+<li data-link="github" hidden><a href="#" target="_blank" rel="noopener noreferrer">Source code on GitHub</a></li>
+<li data-link="kofi" hidden><a href="#" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a></li>
+</ul></nav>
+<p><strong>Need some help or want to share feedback? We'd love to hear from you!</strong></p>
+<p>Since this is a free, privacy-focused tool, we don't have a massive support team, but you can reach out to us anytime at <a href="mailto:faucet_shy458@simplelogin.com">faucet_shy458@simplelogin.com</a></p>
+<p class="disclaimer">Just a quick heads-up: We provide this tool for free &quot;as is&quot; to help you manage your 2FA codes. While we have engineered it to be as safe, private, and reliable as possible, you are ultimately responsible for keeping your backup codes and secret setup keys safe. We cannot be held responsible if you lose access to your accounts. Please always keep a secure, offline backup of your original setup keys!</p>
+</div></footer>
+<script type="module" src="/js/site.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

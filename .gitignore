@@ -1,0 +1,31 @@
+# dependencies and local tooling
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# secrets and local config
+.env
+.env.*
+*.pem
+*.key
+wrangler.toml.local
+
+# test artefacts and backups
+playwright-report/
+test-results/
+*.log
+tick-backup-*.json
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# archives and scratch
+*.zip
+*.orig
+*.rej
