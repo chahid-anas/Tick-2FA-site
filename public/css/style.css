@@ -58,7 +58,7 @@ body {
 }
 .wrap {
   width: 100%;
-  max-width: 42rem;
+  max-width: 44rem;
   margin: 0 auto;
   padding: 0 1.25rem;
 }
@@ -76,8 +76,16 @@ h3 {
   letter-spacing: -0.01em;
 }
 h1 {
-  font-size: clamp(2.1rem, 7vw, 3.2rem);
-  margin-top: 2.5rem;
+  font-size: clamp(2.3rem, 8vw, 3.7rem);
+  font-weight: 800;
+  line-height: 1.02;
+  margin-top: 2.75rem;
+}
+.lede {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  margin-top: 1.1rem;
+  max-width: 34rem;
 }
 h2 {
   font-size: 1.5rem;
@@ -445,9 +453,30 @@ textarea:focus-visible {
 .empty {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  padding: 1.5rem 0;
+  padding: 1.25rem 0 1.5rem;
   margin-top: 1rem;
   max-width: none;
+  color: var(--muted);
+}
+.empty::before {
+  content: "";
+  display: block;
+  height: 0.9rem;
+  margin-bottom: 0.9rem;
+  color: var(--line);
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px calc(100% / 30));
+}
+.about-tool {
+  border-top: 2px solid var(--ink);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+}
+.about-tool h2 {
+  margin-top: 0;
+}
+.about-tool h3 {
+  font-size: 1.05rem;
+  margin-top: 1.6rem;
 }
 
 dialog {
@@ -477,26 +506,35 @@ summary {
 
 /* ---------- footer ---------- */
 .site-footer {
-  border-top: 2px solid var(--ink);
-  padding: 1.5rem 0 2.5rem;
-  font-size: 0.97rem;
+  border-top: 1px solid var(--line);
+  padding: 1.25rem 0 2.25rem;
+  font-size: 0.92rem;
+  color: var(--muted);
 }
-.site-footer p {
-  margin-top: 0.7rem;
-}
-.site-footer nav ul {
+.foot-links {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 1.25rem;
+  gap: 0.15rem 1.4rem;
   padding: 0;
-  margin: 0.5rem 0 0;
+  margin: 0;
+  max-width: none;
 }
-.site-footer nav li + li {
+.foot-links li + li {
   margin: 0;
 }
-.site-footer .disclaimer {
-  color: var(--muted);
+.foot-links a {
+  display: inline-block;
+  padding: 0.3rem 0;
+  color: var(--ink);
+}
+.foot-contact {
+  margin: 0.9rem 0 0;
+  max-width: 36rem;
+  line-height: 1.55;
+}
+.foot-contact a {
+  color: var(--ink);
 }
 
 /* ---------- prose pages ---------- */

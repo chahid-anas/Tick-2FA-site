@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Tick: 2FA (TOTP) codes generated entirely in the browser.",
   "scripts": {
+    "build": "node tools/build-pages.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "test": "node --test tests/core.test.mjs",

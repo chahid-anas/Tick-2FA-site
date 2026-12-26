@@ -4,11 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About us | Tick</title>
-<meta name="description" content="Why Tick exists and how it is run.">
+<meta name="description" content="Why Tick exists: a free, independent 2FA code generator that keeps your secret keys on your device.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e9eff2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1822" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://tick-2fa.sublimodev.workers.dev/about/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tick">
+<meta property="og:title" content="About us | Tick">
+<meta property="og:description" content="Why Tick exists: a free, independent 2FA code generator that keeps your secret keys on your device.">
+<meta property="og:url" content="https://tick-2fa.sublimodev.workers.dev/about/">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
@@ -52,19 +59,23 @@
 
 </div></main>
 <footer class="site-footer"><div class="wrap">
-<nav aria-label="Footer"><ul>
+<ul class="foot-links">
 <li><a href="/how-it-works/">How it works</a></li>
-<li><a href="/privacy/">Privacy notice</a></li>
-<li><a href="/terms/">Terms and conditions</a></li>
+<li><a href="/privacy/">Privacy</a></li>
+<li><a href="/terms/">Terms</a></li>
 <li><a href="/disclaimer/">Disclaimer</a></li>
-<li><a href="/about/">About us</a></li>
-<li data-link="github" hidden><a href="#" target="_blank" rel="noopener noreferrer">Source code on GitHub</a></li>
-<li data-link="kofi" hidden><a href="#" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a></li>
-</ul></nav>
-<p><strong>Need some help or want to share feedback? We'd love to hear from you!</strong></p>
-<p>Since this is a free, privacy-focused tool, we don't have a massive support team, but you can reach out to us anytime at <a href="mailto:faucet_shy458@simplelogin.com">faucet_shy458@simplelogin.com</a></p>
-<p class="disclaimer">Just a quick heads-up: We provide this tool for free &quot;as is&quot; to help you manage your 2FA codes. While we have engineered it to be as safe, private, and reliable as possible, you are ultimately responsible for keeping your backup codes and secret setup keys safe. We cannot be held responsible if you lose access to your accounts. Please always keep a secure, offline backup of your original setup keys!</p>
+<li><a href="/about/">About</a></li>
+<li data-link="github" hidden><a href="#" target="_blank" rel="noopener noreferrer">Source code</a></li>
+<li data-link="kofi" hidden><a href="#" target="_blank" rel="noopener noreferrer">Ko-fi</a></li>
+</ul>
+<p class="foot-contact">Need some help or want to share feedback? We'd love to hear from you! Since this is a free, privacy-focused tool, we don't have a massive support team, but you can reach out to us anytime at <a href="mailto:faucet_shy458@simplelogin.com">faucet_shy458@simplelogin.com</a></p>
 </div></footer>
+<dialog id="agree-dialog" aria-labelledby="agree-title">
+<h2 id="agree-title">Before you start</h2>
+<p>Just a quick heads-up: We provide this tool for free &quot;as is&quot; to help you manage your 2FA codes. While we have engineered it to be as safe, private, and reliable as possible, you are ultimately responsible for keeping your backup codes and secret setup keys safe. We cannot be held responsible if you lose access to your accounts. Please always keep a secure, offline backup of your original setup keys!</p>
+<p class="hint">More detail is in the <a href="/terms/">terms and conditions</a> and the <a href="/privacy/">privacy notice</a>.</p>
+<div class="row mt1"><button id="agree-btn" class="primary" type="button">I agree</button></div>
+</dialog>
 <script type="module" src="/js/site.js"></script>
 
 </body>

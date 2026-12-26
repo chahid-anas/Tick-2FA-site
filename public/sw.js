@@ -1,12 +1,12 @@
 // Keeps this site's own files so it opens offline. It never stores accounts or codes.
-const CACHE = "tick-shell-v1";
+const CACHE = "tick-shell-v2";
 const SHELL = [
   "/", "/how-it-works/", "/privacy/", "/terms/", "/disclaimer/", "/about/", "/404.html",
   "/css/style.css",
   "/js/app.js", "/js/site.js", "/js/config.js", "/js/base32.js", "/js/totp.js", "/js/otpauth.js", "/js/vault.js", "/js/scanner.js",
   "/vendor/jsQR.js",
   "/fonts/bricolage-grotesque-latin-wdth.woff2", "/fonts/martian-mono-latin-wght.woff2",
-  "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-180.png", "/icons/icon-192.png", "/icons/icon-512.png",
+  "/manifest.webmanifest", "/robots.txt", "/icons/icon.svg", "/icons/icon-180.png", "/icons/icon-192.png", "/icons/icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {

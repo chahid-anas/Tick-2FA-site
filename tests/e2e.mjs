@@ -37,6 +37,7 @@ const browser = await chromium.launch({
   args: ["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-video-capture=" + QR_Y4M],
 });
 const context = await browser.newContext({ acceptDownloads: true, permissions: ["camera", "clipboard-read", "clipboard-write"] });
+await context.addInitScript(() => { if (!sessionStorage.getItem("__noagree")) { try { localStorage.setItem("tick.agreed.v1", "1"); } catch {} } });
 const page = await context.newPage();
 const requests = [];
 const problems = [];
@@ -221,10 +222,62 @@ await step("static pages exist with the required text", async () => {
   assert.equal(nf.status(), 404);
 });
 
-await step("GitHub and Ko-fi links stay hidden until configured", async () => {
+await step("GitHub and Ko-fi footer links follow config.js", async () => {
   await page.goto(base + "/");
-  assert.equal(await page.locator('[data-link="github"]').isVisible(), false);
-  assert.equal(await page.locator('[data-link="kofi"]').isVisible(), false);
+  const cfg = readFileSync(new URL("../public/js/config.js", import.meta.url), "utf8");
+  for (const [name, key] of [["github", "githubUrl"], ["kofi", "kofiUrl"]]) {
+    const set = new RegExp(key + ': "https://').test(cfg);
+    assert.equal(await page.locator(`[data-link="${name}"]`).isVisible(), set);
+    if (set) {
+      const a = page.locator(`[data-link="${name}"] a`);
+      assert.equal(await a.getAttribute("target"), "_blank");
+      assert.match(await a.getAttribute("rel"), /noopener/);
+    }
+  }
+});
+
+await step("disclaimer pop-up: shown to new visitors, needs Agree, then remembered", async () => {
+  const ctx2 = await browser.newContext();
+  const p2 = await ctx2.newPage();
+  await p2.goto(base + "/");
+  await p2.waitForSelector("#agree-dialog[open]");
+  assert.match(await p2.locator("#agree-dialog").textContent(), /Just a quick heads-up: We provide this tool for free "as is"/);
+  await p2.keyboard.press("Escape");
+  assert.equal(await p2.locator("#agree-dialog").evaluate((d) => d.open), true, "Escape must not dismiss it");
+  await p2.click("#agree-btn");
+  assert.equal(await p2.locator("#agree-dialog").evaluate((d) => d.open), false);
+  await p2.reload();
+  await p2.waitForSelector(".site-footer");
+  assert.equal(await p2.locator("#agree-dialog").evaluate((d) => d.open), false);
+  const foot = await p2.locator(".site-footer").textContent();
+  assert.ok(!foot.includes("Just a quick heads-up"), "disclaimer must not be in the footer");
+  assert.ok(foot.includes("faucet_shy458@simplelogin.com"));
+  await p2.goto(base + "/disclaimer/");
+  assert.match(await p2.locator("main").textContent(), /Just a quick heads-up/);
+  await ctx2.close();
+});
+
+await step("SEO: canonical, description, JSON-LD, robots.txt, sitemap.xml", async () => {
+  for (const path of ["/", "/how-it-works/", "/privacy/", "/terms/", "/about/", "/disclaimer/"]) {
+    const html = await (await fetch(base + path)).text();
+    assert.match(html, /<title>[^<]{10,}<\/title>/, path);
+    assert.match(html, /<meta name="description" content="[^"]{50,}/, path);
+    assert.match(html, /<link rel="canonical" href="https:\/\/[^"]+\/(?:[^"]*)">/, path);
+    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, path + " should have one h1");
+  }
+  const home = await (await fetch(base + "/")).text();
+  const ld = JSON.parse(home.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  assert.equal(ld["@type"], "WebApplication");
+  const robots = await fetch(base + "/robots.txt");
+  assert.equal(robots.status, 200);
+  const rt = await robots.text();
+  assert.doesNotMatch(rt, /Disallow:\s*\//);
+  assert.match(rt, /Sitemap: https:\/\//);
+  const sm = await fetch(base + "/sitemap.xml");
+  assert.equal(sm.status, 200);
+  assert.match(sm.headers.get("content-type"), /xml/);
+  assert.match(await sm.text(), /<urlset[\s\S]*<loc>https:\/\/[^<]+\/<\/loc>/);
+  assert.doesNotMatch(await (await fetch(base + "/privacy/")).text(), /legal advice/i);
 });
 
 await step("no request left this origin, no console problems", async () => {

@@ -20,6 +20,30 @@ for (const [name, url] of [["github", SITE.githubUrl], ["kofi", SITE.kofiUrl]]) 
   }
 }
 
+// Disclaimer notice: shown until the visitor clicks "I agree". Only a tiny flag is remembered, on this device.
+(function () {
+  const dialog = document.getElementById("agree-dialog");
+  if (!dialog || typeof dialog.showModal !== "function") return;
+  const KEY = "tick.agreed.v1";
+  try {
+    if (localStorage.getItem(KEY) === "1") return;
+  } catch {
+    /* storage blocked: ask on every page */
+  }
+  const button = document.getElementById("agree-btn");
+  dialog.addEventListener("cancel", (e) => e.preventDefault()); // Esc does not count as agreeing
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem(KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    dialog.close();
+  });
+  dialog.showModal();
+  button.focus();
+})();
+
 // Offline support: the service worker keeps this site's own files so it opens without a connection.
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});

@@ -3,18 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tick: 2FA code generator that works in your browser</title>
-<meta name="description" content="Generate two-factor authentication codes on your own device. Scan a QR code, upload an image or type a setup key. Nothing is sent to a server, and it works offline.">
+<title>Online TOTP authenticator: 2FA codes in your browser, works offline | Tick</title>
+<meta name="description" content="Free 2FA code generator in your browser. Scan or upload a QR code, or type a setup key. Codes are made on your device (RFC 6238) and work offline.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e9eff2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1822" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://tick-2fa.sublimodev.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tick">
+<meta property="og:title" content="Online TOTP authenticator: 2FA codes in your browser, works offline | Tick">
+<meta property="og:description" content="Free 2FA code generator in your browser. Scan or upload a QR code, or type a setup key. Codes are made on your device (RFC 6238) and work offline.">
+<meta property="og:url" content="https://tick-2fa.sublimodev.workers.dev/">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
-
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tick","url":"https://tick-2fa.sublimodev.workers.dev/","description":"A browser-based authenticator that generates time-based one-time passwords (TOTP, RFC 6238) on your own device. It reads QR codes from the camera or an image, or a typed setup key, and works offline after the first visit.","applicationCategory":"SecurityApplication","operatingSystem":"Any (modern web browser)","browserRequirements":"Requires JavaScript and the Web Crypto API","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Scan a QR code with the camera","Upload a QR code image","Type a setup key","Codes calculated locally with Web Crypto","Works offline after the first visit","Optional encrypted storage on your device","Encrypted backup file"]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,7 +35,7 @@
 <main id="main"><div class="wrap">
 
 <h1>Two-factor codes, made on your device</h1>
-<p>Add an account by scanning its QR code, uploading an image of it, or typing its setup key. The codes are worked out inside this page, so nothing about your accounts is sent to a server. After the first visit it also opens without a connection.</p>
+<p class="lede">Add an account by scanning its QR code, uploading an image of it, or typing its setup key. The codes are worked out inside this page, so nothing about your accounts is sent to a server. After the first visit it also opens without a connection.</p>
 
 <div id="unsupported" class="note" hidden>
 <p><strong>This browser cannot run the code generator.</strong></p>
@@ -119,6 +126,24 @@
 
 <p id="status" class="status" role="status" aria-live="polite"></p>
 
+<section class="about-tool" aria-labelledby="about-h">
+<h2 id="about-h">A TOTP authenticator that runs in your browser</h2>
+<p>Tick makes the six-digit codes that services ask for after your password when you turn on two-factor sign-in. These are time-based one-time passwords (TOTP, defined in RFC 6238). Most services that offer an authenticator app give you a QR code or a setup key, and either one works here.</p>
+<p>The page calculates each code on your device with the browser's Web Crypto API. There is no account, no server holding your keys and no sync. The <a href="/how-it-works/">worked example</a> shows the whole calculation with the official test values.</p>
+
+<h3>Is it safe to type my setup key into a website?</h3>
+<p>Here the key is used inside the page and is never sent anywhere. You can confirm this in your browser's Network tab. The site also tells your browser to refuse scripts, styles and connections from any other address. Still, a website is only as trustworthy as the code it serves right now. For accounts you cannot afford to lose, such as email or banking, a hardware security key or a dedicated app on your own device is the stronger choice.</p>
+
+<h3>Does it work offline?</h3>
+<p>Yes. After your first visit your browser keeps the site's files, so the page opens with no connection. Codes only need your device's clock. Your accounts are kept only if you choose to save them, encrypted with your passphrase.</p>
+
+<h3>Which codes does it support?</h3>
+<p>Time-based codes with SHA-1, SHA-256 or SHA-512, 6 to 8 digits and a period of 10 to 120 seconds. That covers the standard setup for nearly every authenticator app. You can also import a Google Authenticator export QR code. Counter-based (HOTP) accounts and services with their own formats are not supported.</p>
+
+<h3>Can I use it in place of an authenticator app?</h3>
+<p>For time-based codes, yes. The difference is that nothing syncs between your devices, so keep a backup file and your original setup keys somewhere safe. <a href="/privacy/">The privacy notice</a> lists exactly what is stored and where.</p>
+</section>
+
 <dialog id="pass-dialog" aria-labelledby="pass-title">
 <form id="pass-form" autocomplete="off">
 <h2 id="pass-title"></h2>
@@ -133,19 +158,23 @@
 
 </div></main>
 <footer class="site-footer"><div class="wrap">
-<nav aria-label="Footer"><ul>
+<ul class="foot-links">
 <li><a href="/how-it-works/">How it works</a></li>
-<li><a href="/privacy/">Privacy notice</a></li>
-<li><a href="/terms/">Terms and conditions</a></li>
+<li><a href="/privacy/">Privacy</a></li>
+<li><a href="/terms/">Terms</a></li>
 <li><a href="/disclaimer/">Disclaimer</a></li>
-<li><a href="/about/">About us</a></li>
-<li data-link="github" hidden><a href="#" target="_blank" rel="noopener noreferrer">Source code on GitHub</a></li>
-<li data-link="kofi" hidden><a href="#" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a></li>
-</ul></nav>
-<p><strong>Need some help or want to share feedback? We'd love to hear from you!</strong></p>
-<p>Since this is a free, privacy-focused tool, we don't have a massive support team, but you can reach out to us anytime at <a href="mailto:faucet_shy458@simplelogin.com">faucet_shy458@simplelogin.com</a></p>
-<p class="disclaimer">Just a quick heads-up: We provide this tool for free &quot;as is&quot; to help you manage your 2FA codes. While we have engineered it to be as safe, private, and reliable as possible, you are ultimately responsible for keeping your backup codes and secret setup keys safe. We cannot be held responsible if you lose access to your accounts. Please always keep a secure, offline backup of your original setup keys!</p>
+<li><a href="/about/">About</a></li>
+<li data-link="github" hidden><a href="#" target="_blank" rel="noopener noreferrer">Source code</a></li>
+<li data-link="kofi" hidden><a href="#" target="_blank" rel="noopener noreferrer">Ko-fi</a></li>
+</ul>
+<p class="foot-contact">Need some help or want to share feedback? We'd love to hear from you! Since this is a free, privacy-focused tool, we don't have a massive support team, but you can reach out to us anytime at <a href="mailto:faucet_shy458@simplelogin.com">faucet_shy458@simplelogin.com</a></p>
 </div></footer>
+<dialog id="agree-dialog" aria-labelledby="agree-title">
+<h2 id="agree-title">Before you start</h2>
+<p>Just a quick heads-up: We provide this tool for free &quot;as is&quot; to help you manage your 2FA codes. While we have engineered it to be as safe, private, and reliable as possible, you are ultimately responsible for keeping your backup codes and secret setup keys safe. We cannot be held responsible if you lose access to your accounts. Please always keep a secure, offline backup of your original setup keys!</p>
+<p class="hint">More detail is in the <a href="/terms/">terms and conditions</a> and the <a href="/privacy/">privacy notice</a>.</p>
+<div class="row mt1"><button id="agree-btn" class="primary" type="button">I agree</button></div>
+</dialog>
 <script type="module" src="/js/site.js"></script>
 <script type="module" src="/js/app.js"></script>
 </body>
